@@ -1,0 +1,21 @@
+{
+  "louttery.sol": {
+    "__sources__": {}
+  },
+  "loutter.sol": {
+    "__sources__": {
+      "loutter.sol": {
+        "content": "ckvdo",
+        "file": "loutter.sol"
+      }
+    }
+  },
+  "contracts/Lottery.sol": {
+    "__sources__": {
+      "contracts/Lottery.sol": {
+        "content": "// SPDX-License-Identifier: MIT\r\npragma solidity ^0.8.20;\r\n\r\ncontract Lottery {\r\n    address public manager;\r\n    address payable[] public participants;\r\n\r\n    constructor() {\r\n        manager = msg.sender; // Deploy karne wala manager banega\r\n    }\r\n\r\n    // Participants 1 ETH bhej kar lottery join karte hain\r\n    receive() external payable {\r\n        require(msg.value == 1 ether, \"Must send exactly 1 Ether\");\r\n        participants.push(payable(msg.sender));\r\n    }\r\n\r\n    // Contract ka balance check karne ke liye (Only Manager)\r\n    function getBalance() public view returns (uint256) {\r\n        require(msg.sender == manager, \"Only manager can check balance\");\r\n        return address(this).balance;\r\n    }\r\n\r\n    // Random number generation helper\r\n    function random() private view returns (uint256) {\r\n        return uint256(\r\n            keccak256(\r\n                abi.encodePacked(\r\n                    block.prevrandao, // Modern Solidity mein block.difficulty ki jagah block.prevrandao use hota hai\r\n                    block.timestamp,\r\n                    participants.length\r\n                )\r\n            )\r\n        );\r\n    }\r\n\r\n    // Winner select karke saara ETH usko transfer karna (Only Manager)\r\n    function selectWinner() public {\r\n        require(msg.sender == manager, \"Only manager can select winner\");\r\n        require(participants.length >= 3, \"At least 3 participants required\");\r\n\r\n        uint256 index = random() % participants.length;\r\n        address payable winner = participants[index];\r\n\r\n        // Winner ko saara balance transfer karna\r\n        winner.transfer(getBalance());\r\n\r\n        // Next round ke liye participants list ko reset karna\r\n        participants = new address payable[](0);\r\n    }\r\n}",
+        "file": "contracts/Lottery.sol"
+      }
+    }
+  }
+}
